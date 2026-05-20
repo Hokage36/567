@@ -1,0 +1,34 @@
+import { test } from '../../../framework/fixtures/app.fixture';
+import {
+  buyingNewDocumentUrlPatterns, mutateCurrentFormBuyingDocument, openPurchaseReturnDraftFromPurchaseReceipt } from '../../../framework/helpers/buying-test-helpers';
+import { expectDraftOrUnsavedDocument } from '../../../framework/helpers/buying-test-helpers';
+
+test('TC_BUYING_07_04-Khong cho tra hang khi thieu ma hang', async ({
+  purchaseReturnPage,
+  page,
+  purchaseOrderPage,
+  purchaseReceiptPage,
+}) => {
+  test.setTimeout(180000);
+
+  await openPurchaseReturnDraftFromPurchaseReceipt({
+    purchaseReturnPage,
+    page,
+    purchaseOrderPage,
+    purchaseReceiptPage,
+  });
+
+  await purchaseReturnPage.saveUntilSaved(/\/app\/purchase-receipt\/(?!new-purchase-receipt-)/);
+  await mutateCurrentFormBuyingDocument(page, {
+    firstItem: {
+      itemCode: null,
+    },
+  });
+
+  await purchaseReturnPage.attemptSaveAndSubmit();
+  await expectDraftOrUnsavedDocument(page, purchaseReturnPage, 'Purchase Receipt', buyingNewDocumentUrlPatterns.purchaseReceipt);
+});
+
+
+
+
